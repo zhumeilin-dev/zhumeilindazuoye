@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>云栖生活用品有限公司 · 数据资产目录与质量巡检 v2</title>
+<style>
+*{box-sizing:border-box}body{font-family:"Microsoft YaHei",sans-serif;margin:0;background:#f4f6f8;color:#263238}
+header{background:linear-gradient(120deg,#1a5276,#2874a6);color:#fff;padding:28px 40px}
+header h1{margin:0 0 6px;font-size:26px}header p{margin:4px 0;opacity:.9;font-size:14px}
+.wrap{max-width:1400px;margin:0 auto;padding:24px 40px}
+.stats{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.stat{background:#fff;border-radius:8px;padding:16px 22px;box-shadow:0 1px 4px rgba(0,0,0,.08);min-width:150px}
+.stat b{display:block;font-size:26px;color:#1a5276}.stat span{font-size:13px;color:#607d8b}
+h2{font-size:19px;border-left:4px solid #2874a6;padding-left:10px;margin:28px 0 14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.card{background:#fff;border-radius:8px;padding:16px 20px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.card h3{margin:0 0 8px;font-size:16px;color:#1a5276}.card p{margin:0;font-size:13px;color:#546e7a;line-height:1.7}
+.cnt{font-size:12px;color:#fff;background:#2874a6;border-radius:10px;padding:2px 8px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+input,select{padding:9px 12px;border:1px solid #cfd8dc;border-radius:6px;font-size:14px}
+input{flex:1;min-width:260px}button{padding:9px 18px;background:#2874a6;color:#fff;border:0;border-radius:6px;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:13px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+th,td{border:1px solid #eceff1;padding:8px 10px;text-align:left}th{background:#eaf2f8;color:#1a5276;position:sticky;top:0}
+tr:hover td{background:#f5fafd}.mono{font-family:Consolas,monospace;color:#c0392b}
+table.scroll{display:block;max-height:560px;overflow:auto}
+.lineage li{margin:8px 0;font-size:14px;background:#fff;padding:10px 16px;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;background:#fdebd0;color:#a04000}
+footer{text-align:center;color:#90a4ae;font-size:12px;padding:30px}
+</style></head><body>
+<header><h1>云栖生活用品有限公司 · 数据资产目录与质量巡检工具</h1>
+<p>版本 v2（含第三步变更）　|　基准日 2026-12-01　|　离线单机运行　|　数据已脱敏，仅用于课程分析</p></header>
+<div class="wrap">
+<div class="stats">
+<div class="stat"><b>4</b><span>数据表</span></div>
+<div class="stat"><b>34</b><span>字段（v1）</span></div>
+<div class="stat"><b>38</b><span>字段（v2）</span></div>
+<div class="stat"><b>25,997</b><span>订单行</span></div>
+<div class="stat"><b>60.73</b><span>v1质量总分</span></div>
+<div class="stat"><b>10</b><span>质量规则</span></div>
+</div>
+
+<h2>一、主题域总览</h2><div class="cards"><div class="card"><h3>商品域 <span class="cnt">8 字段</span></h3><p>商品中心提供的SKU主数据，一行一个SKU，400行。</p></div>
+<div class="card"><h3>客户域 <span class="cnt">11 字段</span></h3><p>CRM提供的客户主数据，一行一个客户，2,500行；v2新增黑名单与偏好渠道字段。</p></div>
+<div class="card"><h3>交易域 <span class="cnt">14 字段</span></h3><p>交易系统提供的订单行明细，一行一个订单行，25,997行；同一订单可多行。</p></div>
+<div class="card"><h3>售后域 <span class="cnt">6 字段</span></h3><p>第三步新增退款表，一行一笔退款流水，200行。</p></div></div>
+
+<h2>二、表间血缘关系</h2><ul class="lineage">
+<li><b>orders.customer_id → customers.customer_id</b> <span class="badge">多对一</span> — 277 行孤儿 + 1,020 行空值</li><li><b>orders.product_id → products.product_id</b> <span class="badge">多对一</span> — 515 行孤儿</li><li><b>orders.order_id+line_no</b> <span class="badge">行级主键</span> — 存在 500 行重复（含多行订单差异）</li><li><b>refunds.(order_id,line_no) → orders.(order_id,line_no)</b> <span class="badge">多对一</span> — 15 行无法关联</li>
+</ul>
+
+<h2>三、字段检索（主题域 / 表 / 字段）</h2>
+<div class="toolbar">
+<input id="q" placeholder="输入表名、字段名或中文含义检索，例如 channel 或 渠道">
+<select id="dom"><option value="">全部主题域</option><option>商品域</option><option>客户域</option><option>交易域</option><option>售后域</option></select>
+<button onclick="clearF()">重置</button>
+</div>
+<table class="scroll" id="tb"><thead><tr><th>主题域</th><th>表名</th><th>字段名</th><th>业务含义</th><th>类型</th><th>必填</th><th>取值范围/约束</th><th>来源系统</th><th>示例值</th></tr></thead>
+<tbody id="tbody"><tr data-tbl="products" data-domain="商品域" data-field="product_id 商品编号"><td>商品域</td><td>products</td><td class="mono">product_id</td><td>商品编号</td><td>文本</td><td>是</td><td>P0001形式，商品主键</td><td>商品中心</td><td class="mono">P0001</td></tr>
+<tr data-tbl="products" data-domain="商品域" data-field="product_name 商品名称"><td>商品域</td><td>products</td><td class="mono">product_name</td><td>商品名称</td><td>文本</td><td>是</td><td>—</td><td>商品中心</td><td class="mono">静音落地扇</td></tr>
+<tr data-tbl="products" data-domain="商品域" data-field="category 品类"><td>商品域</td><td>products</td><td class="mono">category</td><td>品类</td><td>文本</td><td>是</td><td>品类枚举未标准化</td><td>商品中心</td><td class="mono">家用电器</td></tr>
+<tr data-tbl="products" data-domain="商品域" data-field="unit_price 标准售价"><td>商品域</td><td>products</td><td class="mono">unit_price</td><td>标准售价</td><td>数值</td><td>是</td><td>元</td><td>商品中心</td><td class="mono">299.00</td></tr>
+<tr data-tbl="products" data-domain="商品域" data-field="cost_price 标准成本价"><td>商品域</td><td>products</td><td class="mono">cost_price</td><td>标准成本价</td><td>数值</td><td>是</td><td>元</td><td>商品中心</td><td class="mono">168.50</td></tr>
+<tr data-tbl="products" data-domain="商品域" data-field="status 商品状态"><td>商品域</td><td>products</td><td class="mono">status</td><td>商品状态</td><td>文本</td><td>是</td><td>在售/停售/缺货</td><td>商品中心</td><td class="mono">在售</td></tr>
+<tr data-tbl="products" data-domain="商品域" data-field="created_at 创建日期"><td>商品域</td><td>products</td><td class="mono">created_at</td><td>创建日期</td><td>日期</td><td>是</td><td>YYYY-MM-DD</td><td>商品中心</td><td class="mono">2023-05-12</td></tr>
+<tr data-tbl="products" data-domain="商品域" data-field="updated_at 更新日期"><td>商品域</td><td>products</td><td class="mono">updated_at</td><td>更新日期</td><td>日期</td><td>是</td><td>YYYY-MM-DD</td><td>商品中心</td><td class="mono">2024-03-08</td></tr>
+<tr data-tbl="customers" data-domain="客户域" data-field="customer_id 客户编号"><td>客户域</td><td>customers</td><td class="mono">customer_id</td><td>客户编号</td><td>文本</td><td>是</td><td>C00001形式，客户主键</td><td>CRM</td><td class="mono">C00001</td></tr>
+<tr data-tbl="customers" data-domain="客户域" data-field="customer_name 客户姓名"><td>客户域</td><td>customers</td><td class="mono">customer_name</td><td>客户姓名</td><td>文本</td><td>是</td><td>虚构</td><td>CRM</td><td class="mono">王伟</td></tr>
+<tr data-tbl="customers" data-domain="客户域" data-field="gender 性别"><td>客户域</td><td>customers</td><td class="mono">gender</td><td>性别</td><td>文本</td><td>否</td><td>男/女/未知</td><td>CRM</td><td class="mono">男</td></tr>
+<tr data-tbl="customers" data-domain="客户域" data-field="phone 手机号"><td>客户域</td><td>customers</td><td class="mono">phone</td><td>手机号</td><td>文本</td><td>否</td><td>可空/长度异常</td><td>CRM</td><td class="mono">13800138000</td></tr>
+<tr data-tbl="customers" data-domain="客户域" data-field="email 邮箱"><td>客户域</td><td>customers</td><td class="mono">email</td><td>邮箱</td><td>文本</td><td>否</td><td>可空/格式异常</td><td>CRM</td><td class="mono">user1@example.com</td></tr>
+<tr data-tbl="customers" data-domain="客户域" data-field="city 城市"><td>客户域</td><td>customers</td><td class="mono">city</td><td>城市</td><td>文本</td><td>否</td><td>可空</td><td>CRM</td><td class="mono">杭州</td></tr>
+<tr data-tbl="customers" data-domain="客户域" data-field="register_date 注册日期"><td>客户域</td><td>customers</td><td class="mono">register_date</td><td>注册日期</td><td>文本</td><td>是</td><td>多格式</td><td>CRM</td><td class="mono">2024/3/5</td></tr>
+<tr data-tbl="customers" data-domain="客户域" data-field="member_level 会员等级"><td>客户域</td><td>customers</td><td class="mono">member_level</td><td>会员等级</td><td>文本</td><td>否</td><td>普通/银卡/金卡/铂金</td><td>CRM</td><td class="mono">金卡</td></tr>
+<tr data-tbl="customers" data-domain="客户域" data-field="birthday 生日"><td>客户域</td><td>customers</td><td class="mono">birthday</td><td>生日</td><td>文本</td><td>否</td><td>多格式/可空</td><td>CRM</td><td class="mono">1990年5月1日</td></tr>
+<tr data-tbl="orders" data-domain="交易域" data-field="order_id 订单号"><td>交易域</td><td>orders</td><td class="mono">order_id</td><td>订单号</td><td>文本</td><td>是</td><td>O+年份+序号，同一订单可多行</td><td>交易系统</td><td class="mono">O202500001</td></tr>
+<tr data-tbl="orders" data-domain="交易域" data-field="line_no 订单行号"><td>交易域</td><td>orders</td><td class="mono">line_no</td><td>订单行号</td><td>整数</td><td>是</td><td>1,2,3…</td><td>交易系统</td><td class="mono">1</td></tr>
+<tr data-tbl="orders" data-domain="交易域" data-field="order_date 下单日期"><td>交易域</td><td>orders</td><td class="mono">order_date</td><td>下单日期</td><td>文本</td><td>是</td><td>多格式</td><td>交易系统</td><td class="mono">2025-06-18</td></tr>
+<tr data-tbl="orders" data-domain="交易域" data-field="customer_id 客户编号"><td>交易域</td><td>orders</td><td class="mono">customer_id</td><td>客户编号</td><td>文本</td><td>否</td><td>可空，关联customers</td><td>交易系统</td><td class="mono">C00001</td></tr>
+<tr data-tbl="orders" data-domain="交易域" data-field="product_id 商品编号"><td>交易域</td><td>orders</td><td class="mono">product_id</td><td>商品编号</td><td>文本</td><td>是</td><td>关联products</td><td>交易系统</td><td class="mono">P0001</td></tr>
+<tr data-tbl="orders" data-domain="交易域" data-field="quantity 数量"><td>交易域</td><td>orders</td><td class="mono">quantity</td><td>数量</td><td>整数</td><td>是</td><td>件</td><td>交易系统</td><td class="mono">2</td></tr>
+<tr data-tbl="orders" data-domain="交易域" data-field="unit_price 成交单价"><td>交易域</td><td>orders</td><td class="mono">unit_price</td><td>成交单价</td><td>数值</td><td>是</td><td>元</td><td>交易系统</td><td class="mono">299.00</td></tr>
+<tr data-tbl="orders" data-domain="交易域" data-field="discount_rate 折扣率"><td>交易域</td><td>orders</td><td class="mono">discount_rate</td><td>折扣率</td><td>数值</td><td>是</td><td>小数，0.10=10%</td><td>交易系统</td><td class="mono">0.10</td></tr>
+<tr data-tbl="orders" data-domain="交易域" data-field="pay_amount 实付金额"><td>交易域</td><td>orders</td><td class="mono">pay_amount</td><td>实付金额</td><td>数值</td><td>是</td><td>元</td><td>交易系统</td><td class="mono">538.20</td></tr>
+<tr data-tbl="orders" data-domain="交易域" data-field="cost_amount 成本金额"><td>交易域</td><td>orders</td><td class="mono">cost_amount</td><td>成本金额</td><td>数值</td><td>否</td><td>元，可空</td><td>交易系统</td><td class="mono">337.00</td></tr>
+<tr data-tbl="orders" data-domain="交易域" data-field="channel 销售渠道"><td>交易域</td><td>orders</td><td class="mono">channel</td><td>销售渠道</td><td>文本</td><td>是</td><td>6类（归一化后）</td><td>交易系统</td><td class="mono">线上</td></tr>
+<tr data-tbl="orders" data-domain="交易域" data-field="store_id 门店编号"><td>交易域</td><td>orders</td><td class="mono">store_id</td><td>门店编号</td><td>文本</td><td>否</td><td>线上订单可空</td><td>交易系统</td><td class="mono">S01</td></tr>
+<tr data-tbl="orders" data-domain="交易域" data-field="order_status 订单状态"><td>交易域</td><td>orders</td><td class="mono">order_status</td><td>订单状态</td><td>文本</td><td>是</td><td>已完成/已退款/已取消/待支付</td><td>交易系统</td><td class="mono">已完成</td></tr>
+<tr data-tbl="orders" data-domain="交易域" data-field="created_at 记录创建时间"><td>交易域</td><td>orders</td><td class="mono">created_at</td><td>记录创建时间</td><td>日期时间</td><td>是</td><td>YYYY-MM-DD HH:MM:SS</td><td>交易系统</td><td class="mono">2025-06-18 14:22:31</td></tr>
+<tr data-tbl="customers_v2" data-domain="客户域" data-field="is_blacklist 是否黑名单"><td>客户域</td><td>customers_v2</td><td class="mono">is_blacklist</td><td>是否黑名单</td><td>文本</td><td>是</td><td>是/否（v2新增）</td><td>CRM</td><td class="mono">否</td></tr>
+<tr data-tbl="customers_v2" data-domain="客户域" data-field="prefer_channel 偏好渠道"><td>客户域</td><td>customers_v2</td><td class="mono">prefer_channel</td><td>偏好渠道</td><td>文本</td><td>否</td><td>渠道枚举（v2新增）</td><td>CRM</td><td class="mono">线下</td></tr>
+<tr data-tbl="refunds" data-domain="售后域" data-field="refund_id 退款流水号"><td>售后域</td><td>refunds</td><td class="mono">refund_id</td><td>退款流水号</td><td>文本</td><td>是</td><td>RF00001形式</td><td>交易系统</td><td class="mono">RF00001</td></tr>
+<tr data-tbl="refunds" data-domain="售后域" data-field="order_id 原订单号"><td>售后域</td><td>refunds</td><td class="mono">order_id</td><td>原订单号</td><td>文本</td><td>是</td><td>关联orders.order_id</td><td>交易系统</td><td class="mono">O202504055</td></tr>
+<tr data-tbl="refunds" data-domain="售后域" data-field="line_no 原订单行号"><td>售后域</td><td>refunds</td><td class="mono">line_no</td><td>原订单行号</td><td>整数</td><td>是</td><td>关联orders.line_no</td><td>交易系统</td><td class="mono">1</td></tr>
+<tr data-tbl="refunds" data-domain="售后域" data-field="refund_date 退款日期"><td>售后域</td><td>refunds</td><td class="mono">refund_date</td><td>退款日期</td><td>日期</td><td>是</td><td>YYYY-MM-DD</td><td>交易系统</td><td class="mono">2026-02-23</td></tr>
+<tr data-tbl="refunds" data-domain="售后域" data-field="refund_amount 退款金额"><td>售后域</td><td>refunds</td><td class="mono">refund_amount</td><td>退款金额</td><td>数值</td><td>是</td><td>元</td><td>交易系统</td><td class="mono">1240.61</td></tr>
+<tr data-tbl="refunds" data-domain="售后域" data-field="refund_reason 退款原因"><td>售后域</td><td>refunds</td><td class="mono">refund_reason</td><td>退款原因</td><td>文本</td><td>是</td><td>七天无理由/质量问题/发错货/其他</td><td>交易系统</td><td class="mono">质量问题</td></tr></tbody></table>
+
+<h2>四、v2 变更说明</h2><div class="cards">
+<div class="card"><h3>退款表纳入血缘</h3><p>refunds 通过 (order_id,line_no) 关联订单行，基数多对一；15 行无法关联须单独处理；新增规则 R11（退款金额≤实付）、R12（退款关联完整性）。</p></div>
+<div class="card"><h3>客户表新增字段</h3><p>is_blacklist（是/否，无空值）、prefer_channel（898 行空值，须按有效性规则纳入巡检）。</p></div>
+<div class="card"><h3>渠道枚举改名</h3><p>线上商城→线上、OFFLINE→线下、小程序 (尾空格)→小程序。映射后旧值残留 0；「渠道取值不规范」命中由 514 降至 0，属口径统一而非质量消失。</p></div>
+</div>
+</div>
+<footer>数据治理专员制作 · 数据来源：CRM/商品中心/交易系统脱敏导出 · 报告中的每个数字均可由巡检脚本复现</footer>
+<script>
+function filter(){var q=document.getElementById('q').value.toLowerCase(),d=document.getElementById('dom').value;
+var rows=document.querySelectorAll('#tbody tr');rows.forEach(function(r){var ok=(!q||r.dataset.field.toLowerCase().indexOf(q)>=0||r.dataset.tbl.toLowerCase().indexOf(q)>=0)&&(!d||r.dataset.domain===d);r.style.display=ok?'':'none';});}
+document.getElementById('q').addEventListener('input',filter);document.getElementById('dom').addEventListener('change',filter);
+function clearF(){document.getElementById('q').value='';document.getElementById('dom').value='';filter();}
+</script></body></html>
